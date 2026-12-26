@@ -1,5 +1,6 @@
 services:
   - type: web
+    plan: free
     name: codemind-backend
     runtime: node
     rootDir: backend
@@ -9,8 +10,6 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 5000
       - key: CLIENT_URL
         sync: false
       - key: MONGODB_URI
@@ -33,6 +32,7 @@ services:
         sync: false
 
   - type: web
+    plan: free
     name: codemind-ai-service
     runtime: docker
     rootDir: ai-service
