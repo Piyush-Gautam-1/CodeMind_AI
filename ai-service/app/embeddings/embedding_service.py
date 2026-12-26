@@ -1,16 +1,18 @@
 from functools import lru_cache
-from sentence_transformers import SentenceTransformer
+from typing import Any
 from app.core.config import settings
 
 
 class EmbeddingService:
     def __init__(self, model_name: str | None = None) -> None:
         self.model_name = model_name or settings.embedding_model
-        self._model: SentenceTransformer | None = None
+        self._model: Any = None
 
     @property
-    def model(self) -> SentenceTransformer:
+    def model(self) -> Any:
         if self._model is None:
+            from sentence_transformers import SentenceTransformer
+
             self._model = SentenceTransformer(self.model_name)
         return self._model
 

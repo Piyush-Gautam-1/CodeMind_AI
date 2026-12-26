@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   connectRepository,
   deleteRepository,
+  getDashboardActivity,
   getIndexingStatus,
   getRepositoryById,
   getRepositoryFile,
@@ -17,6 +18,7 @@ const router = Router();
 router.use(authenticate);
 
 router.post('/connect', connectRepository);
+router.get('/activity/summary', getDashboardActivity);
 router.get('/', listRepositories);
 router.get('/:id', getRepositoryById);
 router.delete('/:id', deleteRepository);

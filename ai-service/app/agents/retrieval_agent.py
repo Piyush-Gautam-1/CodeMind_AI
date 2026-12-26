@@ -7,7 +7,9 @@ def run_retrieval_agent(
     state: dict,
     vector_store: VectorStore | None = None,
 ) -> dict:
-    repository_id = state["repository_id"]
+    repository_id = state.get("repository_id", "")
+    if not repository_id:
+        return {**state, "retrieved_chunks": []}
     task_type = state.get("task_type", "general")
     custom_query = state.get("query") or ""
 

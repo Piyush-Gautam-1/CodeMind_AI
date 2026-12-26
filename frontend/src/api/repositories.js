@@ -39,4 +39,8 @@ export const repositoriesApi = {
     });
     return data.data;
   },
+  getActivitySummary: async () => {
+    const { data } = await apiClient.get('/repositories/activity/summary');
+    return data.data;
+  },
 };

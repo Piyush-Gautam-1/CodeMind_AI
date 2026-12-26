@@ -9,20 +9,26 @@ import { reviewCodeInAI } from '../services/aiServiceClient.js';
 export async function runCodeReview(req, res, next) {
   try {
     const { repositoryId, filePath, codeSnippet } = req.body;
-    if (!repositoryId || !mongoose.Types.ObjectId.isValid(repositoryId)) {
-      throw new AppError('Valid repositoryId is required.', 400);
-    }
+    let repository = null;
 
-    const repository = await Repository.findOne({
-      _id: repositoryId,
-      userId: req.user._id,
-    });
-    if (!repository) {
-      throw new AppError('Repository not found.', 404);
+    if (repositoryId) {
+      if (!mongoose.Types.ObjectId.isValid(repositoryId)) {
+        throw new AppError('Valid repositoryId is required.', 400);
+      }
+      repository = await Repository.findOne({
+        _id: repositoryId,
+        userId: req.user._id,
+      });
+      if (!repository) {
+        throw new AppError('Repository not found.', 404);
+      }
     }
 
     let targetCode = codeSnippet ? String(codeSnippet) : '';
     if (!targetCode.trim() && filePath) {
+      if (!repository) {
+        throw new AppError('Selecting a file requires a repositoryId.', 400);
+      }
       const userWithToken = await User.findById(req.user._id).select('+githubAccessToken');
       const token = userWithToken?.githubAccessToken
         ? decryptText(userWithToken.githubAccessToken)
@@ -41,7 +47,7 @@ export async function runCodeReview(req, res, next) {
     }
 
     const review = await reviewCodeInAI({
-      repositoryId: repository._id,
+      repositoryId: repository ? repository._id : '',
       filePath: filePath || null,
       codeSnippet: targetCode,
     });

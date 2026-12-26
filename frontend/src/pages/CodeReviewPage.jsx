@@ -126,7 +126,7 @@ export function CodeReviewPage() {
 
           <button
             type="submit"
-            disabled={!selectedRepoId || (!selectedFilePath && !codeSnippet.trim()) || loading}
+            disabled={(!selectedFilePath && !codeSnippet.trim()) || loading}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-medium"
           >
             <FiShield /> {loading ? 'Reviewing Code...' : 'Run Code Review'}

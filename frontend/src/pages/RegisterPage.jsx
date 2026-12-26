@@ -47,10 +47,14 @@ export function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label
+              htmlFor="register-name"
+              className="block text-xs font-medium text-slate-300 mb-1.5"
+            >
               Full Name
             </label>
             <input
+              id="register-name"
               type="text"
               required
               minLength={2}
@@ -62,10 +66,14 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label
+              htmlFor="register-email"
+              className="block text-xs font-medium text-slate-300 mb-1.5"
+            >
               Email address
             </label>
             <input
+              id="register-email"
               type="email"
               required
               value={email}
@@ -76,10 +84,14 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label
+              htmlFor="register-password"
+              className="block text-xs font-medium text-slate-300 mb-1.5"
+            >
               Password (min 8 characters)
             </label>
             <input
+              id="register-password"
               type="password"
               required
               minLength={8}

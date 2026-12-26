@@ -23,6 +23,7 @@ export const env = {
   githubCallbackUrl:
     process.env.GITHUB_CALLBACK_URL || 'http://localhost:5000/api/github/callback',
   githubWebhookSecret: process.env.GITHUB_WEBHOOK_SECRET || '',
+  githubFallbackToken: process.env.GITHUB_TOKEN || '',
   aiServiceUrl: process.env.AI_SERVICE_URL || 'http://localhost:8000',
   aiServiceApiKey: process.env.AI_SERVICE_API_KEY || 'dev_internal_ai_key',
   aiServiceTimeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS) || 60000,

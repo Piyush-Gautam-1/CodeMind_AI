@@ -32,6 +32,11 @@ async def index_repository(payload: IndexRepositoryRequest) -> IndexRepositoryRe
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=f"GitHub API error ({exc.response.status_code}) while fetching repository.",
         ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Indexing failed: {exc}",
+        ) from exc
 
 
 @router.post("/sync", response_model=SyncRepositoryResponse)

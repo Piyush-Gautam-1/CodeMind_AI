@@ -9,6 +9,7 @@ class Settings(BaseSettings):
 
     groq_api_key: str = ""
     groq_model: str = "llama-3.3-70b-versatile"
+    github_token: str = ""
 
     database_url: str = ""
     db_pool_min_size: int = 1

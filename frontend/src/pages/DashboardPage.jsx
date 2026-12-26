@@ -34,11 +34,22 @@ export function DashboardPage() {
   const [banner, setBanner] = useState('');
   const [errorBanner, setErrorBanner] = useState('');
   const [syncingId, setSyncingId] = useState(null);
+  const [activity, setActivity] = useState({
+    recentConversations: [],
+    recentIssues: [],
+  });
 
   const loadRepositories = async () => {
     try {
-      const list = await repositoriesApi.list();
+      const [list, summary] = await Promise.all([
+        repositoriesApi.list(),
+        repositoriesApi.getActivitySummary().catch(() => ({
+          recentConversations: [],
+          recentIssues: [],
+        })),
+      ]);
       setRepositories(list);
+      setActivity(summary);
     } catch {
       // Handled gracefully
     } finally {
@@ -78,6 +89,7 @@ export function DashboardPage() {
             return {
               ...repo,
               indexingStatus: found.status.indexingStatus,
+              lastIndexingError: found.status.lastIndexingError,
               stats: found.status.stats,
               lastIndexedCommit: found.status.lastIndexedCommit,
               lastIndexedAt: found.status.lastIndexedAt,
@@ -97,7 +109,11 @@ export function DashboardPage() {
     try {
       await repositoriesApi.startIndex(id);
       setRepositories((prev) =>
-        prev.map((r) => (r._id === id ? { ...r, indexingStatus: 'in_progress' } : r))
+        prev.map((r) =>
+          r._id === id
+            ? { ...r, indexingStatus: 'in_progress', lastIndexingError: null }
+            : r
+        )
       );
     } catch (err) {
       setErrorBanner(err.response?.data?.error || 'Failed to start indexing.');
@@ -125,10 +141,13 @@ export function DashboardPage() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (repo) => {
+    if (!window.confirm(`Disconnect "${repo.fullName}"?`)) {
+      return;
+    }
     try {
-      await repositoriesApi.remove(id);
-      setRepositories((prev) => prev.filter((r) => r._id !== id));
+      await repositoriesApi.remove(repo._id);
+      setRepositories((prev) => prev.filter((r) => r._id !== repo._id));
     } catch {
       // Ignore
     }
@@ -264,7 +283,17 @@ export function DashboardPage() {
                         {repo.lastIndexedCommit && (
                           <span>Commit: {repo.lastIndexedCommit.slice(0, 7)}</span>
                         )}
+                        {repo.githubUpdatedAt && (
+                          <span>
+                            Updated: {new Date(repo.githubUpdatedAt).toLocaleDateString()}
+                          </span>
+                        )}
                       </div>
+                      {repo.indexingStatus === 'failed' && repo.lastIndexingError && (
+                        <p className="mt-1.5 text-xs text-rose-400">
+                          Error: {repo.lastIndexingError}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
@@ -311,7 +340,7 @@ export function DashboardPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(repo._id)}
+                        onClick={() => handleDelete(repo)}
                         title="Disconnect repository"
                         className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/70 transition-colors"
                       >
@@ -323,6 +352,75 @@ export function DashboardPage() {
               })}
             </div>
           )}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="p-5 rounded-xl border border-slate-800/80 bg-[#0e1118]">
+            <h3 className="text-sm font-semibold text-white mb-3">
+              Recent Repository Activity
+            </h3>
+            {repositories.length === 0 ? (
+              <p className="text-xs text-slate-500">No repository activity yet.</p>
+            ) : (
+              <ul className="space-y-2 text-xs text-slate-300">
+                {repositories.slice(0, 5).map((repo) => (
+                  <li key={repo._id} className="flex items-center justify-between gap-2">
+                    <span className="truncate font-mono">{repo.fullName}</span>
+                    <span className="text-slate-500 shrink-0">
+                      {repo.indexingStatus.replace('_', ' ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="p-5 rounded-xl border border-slate-800/80 bg-[#0e1118]">
+            <h3 className="text-sm font-semibold text-white mb-3">
+              Recent Conversations
+            </h3>
+            {activity.recentConversations.length === 0 ? (
+              <p className="text-xs text-slate-500">No conversations yet.</p>
+            ) : (
+              <ul className="space-y-2 text-xs text-slate-300">
+                {activity.recentConversations.map((conv) => (
+                  <li key={conv._id} className="flex items-center justify-between gap-2">
+                    <Link
+                      to={`/chat?repo=${conv.repositoryId}`}
+                      className="truncate hover:text-indigo-400"
+                    >
+                      {conv.title}
+                    </Link>
+                    <span className="text-slate-500 shrink-0">
+                      {new Date(conv.updatedAt).toLocaleDateString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="p-5 rounded-xl border border-slate-800/80 bg-[#0e1118]">
+            <h3 className="text-sm font-semibold text-white mb-3">
+              Recent Issue Investigations
+            </h3>
+            {activity.recentIssues.length === 0 ? (
+              <p className="text-xs text-slate-500">No issue investigations yet.</p>
+            ) : (
+              <ul className="space-y-2 text-xs text-slate-300">
+                {activity.recentIssues.map((issue) => (
+                  <li key={issue._id} className="flex items-center justify-between gap-2">
+                    <Link to="/issues" className="truncate hover:text-indigo-400">
+                      {issue.issueTitle}
+                    </Link>
+                    <span className="text-slate-500 shrink-0">
+                      {new Date(issue.createdAt).toLocaleDateString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </div>
 

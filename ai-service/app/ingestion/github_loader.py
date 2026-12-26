@@ -1,6 +1,7 @@
 import base64
 from dataclasses import dataclass
 import httpx
+from app.core.config import settings
 
 
 GITHUB_API_BASE = "https://api.github.com"
@@ -14,12 +15,13 @@ class RepoFileEntry:
 
 
 def _headers(github_token: str | None) -> dict[str, str]:
+    token = github_token or settings.github_token or None
     headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "CodeMind-AI",
     }
-    if github_token:
-        headers["Authorization"] = f"Bearer {github_token}"
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     return headers
 
 

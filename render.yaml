@@ -26,6 +26,8 @@ services:
         sync: false
       - key: GITHUB_WEBHOOK_SECRET
         sync: false
+      - key: GITHUB_TOKEN
+        sync: false
       - key: AI_SERVICE_URL
         sync: false
       - key: AI_SERVICE_API_KEY
@@ -48,4 +50,6 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: DATABASE_URL
+        sync: false
+      - key: GITHUB_TOKEN
         sync: false

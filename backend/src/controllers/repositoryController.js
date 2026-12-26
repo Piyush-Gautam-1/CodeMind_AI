@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
+import { env } from '../config/env.js';
 import { Repository } from '../models/Repository.js';
 import { IndexingJob } from '../models/IndexingJob.js';
+import { Conversation } from '../models/Conversation.js';
+import { IssueAnalysis } from '../models/IssueAnalysis.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { decryptText } from '../utils/crypto.js';
@@ -166,6 +169,7 @@ async function runIndexingBackground(repository, job, githubToken) {
       indexingStatus: 'completed',
       lastIndexedCommit: result.commit_sha,
       lastIndexedAt: new Date(),
+      lastIndexingError: null,
       stats: {
         totalFiles: result.total_files,
         indexedFiles: result.indexed_files,
@@ -185,6 +189,7 @@ async function runIndexingBackground(repository, job, githubToken) {
 
     await Repository.findByIdAndUpdate(repository._id, {
       indexingStatus: 'failed',
+      lastIndexingError: errMsg,
     });
   }
 }
@@ -209,11 +214,15 @@ export async function startIndexing(req, res, next) {
     }
 
     const userWithToken = await User.findById(req.user._id).select('+githubAccessToken');
-    const githubToken = userWithToken?.githubAccessToken
-      ? decryptText(userWithToken.githubAccessToken)
-      : null;
+    const githubToken =
+      (userWithToken?.githubAccessToken
+        ? decryptText(userWithToken.githubAccessToken)
+        : null) ||
+      env.githubFallbackToken ||
+      null;
 
     repository.indexingStatus = 'in_progress';
+    repository.lastIndexingError = null;
     await repository.save();
 
     const job = await IndexingJob.create({
@@ -262,6 +271,7 @@ export async function getIndexingStatus(req, res, next) {
       success: true,
       data: {
         indexingStatus: repository.indexingStatus,
+        lastIndexingError: repository.lastIndexingError || latestJob?.errorMessage || null,
         stats: repository.stats,
         lastIndexedCommit: repository.lastIndexedCommit,
         lastIndexedAt: repository.lastIndexedAt,
@@ -431,5 +441,30 @@ export async function syncRepository(req, res, next) {
     });
   } catch (err) {
     return next(err);
+  }
+}
+
+export async function getDashboardActivity(req, res, next) {
+  try {
+    const [recentConversations, recentIssues] = await Promise.all([
+      Conversation.find({ userId: req.user._id })
+        .select('repositoryId title updatedAt')
+        .sort({ updatedAt: -1 })
+        .limit(5),
+      IssueAnalysis.find({ userId: req.user._id })
+        .select('repositoryId issueTitle createdAt')
+        .sort({ createdAt: -1 })
+        .limit(5),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        recentConversations,
+        recentIssues,
+      },
+    });
+  } catch (err) {
+    next(err);
   }
 }

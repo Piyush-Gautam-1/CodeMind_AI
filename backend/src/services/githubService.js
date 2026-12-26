@@ -69,12 +69,13 @@ export async function exchangeCodeForToken(code) {
 }
 
 function githubHeaders(accessToken) {
+  const token = accessToken || env.githubFallbackToken || null;
   const headers = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'CodeMind-AI',
   };
-  if (accessToken) {
-    headers.Authorization = `Bearer ${accessToken}`;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
   return headers;
 }

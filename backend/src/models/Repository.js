@@ -60,6 +60,10 @@ const repositorySchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    lastIndexingError: {
+      type: String,
+      default: null,
+    },
     stats: {
       totalFiles: { type: Number, default: 0 },
       indexedFiles: { type: Number, default: 0 },

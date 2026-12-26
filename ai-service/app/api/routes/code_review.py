@@ -11,7 +11,7 @@ router = APIRouter(
 
 
 class CodeReviewRequest(BaseModel):
-    repository_id: str = Field(..., min_length=1)
+    repository_id: str = Field(default="")
     file_path: str | None = None
     code_snippet: str = Field(..., min_length=1)
 
